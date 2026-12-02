@@ -1,5 +1,42 @@
 {
-  "installCommand": "npm install",
-  "buildCommand": "npm run build",
-  "outputDirectory": "frontend-react/dist"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "vite",
+      "installCommand": "npm install",
+      "buildCommand": "npm run build",
+      "outputDirectory": "frontend-react/dist"
+    },
+    "backend-django": {
+      "root": "backend-django",
+      "framework": "django",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "recommendation-service",
+          "format": "url",
+          "env": "RECOMMENDATION_SERVICE_URL"
+        }
+      ]
+    },
+    "recommendation-service": {
+      "root": "recommendation-service",
+      "framework": "fastapi"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend-django"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
 }

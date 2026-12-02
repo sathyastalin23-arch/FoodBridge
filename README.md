@@ -106,34 +106,22 @@ git push -u origin main
 
 Replace `YOUR-USERNAME` with your GitHub username. GitHub may ask you to authenticate. The project `.gitignore` excludes local environment files, SQLite databases, dependencies, and build outputs. Keep passwords and API keys out of GitHub.
 
-## Deploy the frontend to Vercel
+## Deploy to Vercel
 
-Vercel deploys the React/Vite frontend. The Django API, FastAPI recommender, and MySQL database must run separately; the frontend alone is not the complete live application.
+The root `vercel.json` configures three Vercel services: the Vite app is public at `/`, Django is public under `/api/*`, and the FastAPI recommendation service stays internal. Django calls the recommender through the `RECOMMENDATION_SERVICE_URL` service binding.
 
-1. Push the FoodBridge repository to GitHub using the instructions above.
-2. In Vercel, choose **Add New → Project**, import the `FoodBridge` repository, and keep the **Root Directory** as `./`.
-3. Vercel reads `vercel.json` in the project root. It builds with `npm run build` and serves `frontend-react/dist`.
-4. Deploy the Django API, FastAPI recommender, and MySQL database on services that support them (for example, two Python web services plus a managed MySQL provider). Do not use SQLite for a public deployment because its file is not durable across many hosting environments.
-5. In Vercel project settings → **Environment Variables**, add:
+1. Push the FoodBridge repository to GitHub and import it in Vercel using **Add New → Project**. Keep the Root Directory as `./`.
+2. In Vercel project settings → **Environment Variables**, configure the Django service with:
 
-   - `VITE_API_URL` = `https://YOUR-DJANGO-API-DOMAIN/api`
-   - `VITE_GOOGLE_MAPS_API_KEY` = your restricted Maps key (optional)
-
-   Replace the example API domain with the deployed Django API URL, then redeploy. Vite reads these variables at build time.
-
-6. Configure the Django service environment:
-
-   - `DJANGO_SECRET_KEY` = a newly generated secret; create one locally with `python -c "import secrets; print(secrets.token_urlsafe(50))"` and enter it only in the hosting dashboard
+   - `DJANGO_SECRET_KEY` = a newly generated secret; create one locally with `python -c "import secrets; print(secrets.token_urlsafe(50))"` and enter it only in Vercel
    - `DJANGO_DEBUG` = `0`
-   - `DJANGO_ALLOWED_HOSTS` = the Django API hostname, without `https://`
-   - `CORS_ALLOWED_ORIGINS` = your Vercel site origin, such as `https://foodbridge.vercel.app`
-   - `CSRF_TRUSTED_ORIGINS` = the HTTPS Django API origin for Django admin
-   - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` = credentials from your managed MySQL database
-   - `RECOMMENDATION_SERVICE_URL` = the deployed FastAPI service origin, without a path
+   - `DJANGO_ALLOWED_HOSTS` = your Vercel domain, without `https://`
+   - `CSRF_TRUSTED_ORIGINS` = your Vercel HTTPS origin
+   - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` = credentials from a managed MySQL database
 
-   On a Python hosting service, set the Django service root to `backend-django`, install with `pip install -r requirements.txt`, collect static files with `python manage.py collectstatic --noinput`, and start with `python manage.py migrate && gunicorn foodbridge.wsgi:application --bind 0.0.0.0:$PORT`. Set the FastAPI service root to `recommendation-service`, install its `requirements.txt`, and start with `uvicorn main:app --host 0.0.0.0 --port $PORT`.
-
-7. After the Django service starts, run `python manage.py seed_demo` once from its service shell if you want the Bengaluru sample records. Create an admin login with `python manage.py createsuperuser`.
+   Do not set `RECOMMENDATION_SERVICE_URL` manually in Vercel; the internal service binding provides it to Django. The frontend uses `/api` by default in production. Add `VITE_GOOGLE_MAPS_API_KEY` only if you want the optional map.
+3. Use a persistent managed MySQL database for production; SQLite is not durable across serverless deployments. Run `python manage.py migrate` against that database before using the app. Optionally run `python manage.py seed_demo` for the Bengaluru sample records.
+4. Deploy from Vercel. The Vercel deployment does not create an admin user; create one using `python manage.py createsuperuser` from an environment connected to the same database.
 
 The app is still an MVP: add authentication and role-based permissions before using it with real donors or volunteers. Never put production secrets in `vercel.json`, `.env.example`, or committed source files.
 

@@ -186,7 +186,7 @@ def recommendations(request):
     }
     try:
         response = requests.post(
-            f"{settings.RECOMMENDATION_SERVICE_URL}/recommendations",
+            f"{settings.RECOMMENDATION_SERVICE_URL.rstrip('/')}/recommendations",
             json=payload,
             timeout=4,
         )
