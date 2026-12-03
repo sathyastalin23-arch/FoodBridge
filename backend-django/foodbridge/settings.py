@@ -13,7 +13,15 @@ if not SECRET_KEY:
     SECRET_KEY = "local-development-key-change-before-deploy"
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    for host in (
+        ",".join(
+            [
+                os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1"),
+                os.getenv("VERCEL_URL", ""),
+                os.getenv("VERCEL_PROJECT_PRODUCTION_URL", ""),
+            ]
+        )
+    ).split(",")
     if host.strip()
 ]
 

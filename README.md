@@ -115,7 +115,7 @@ The root `vercel.json` configures three Vercel services: the Vite app is public 
 
    - `DJANGO_SECRET_KEY` = a newly generated secret; create one locally with `python -c "import secrets; print(secrets.token_urlsafe(50))"` and enter it only in Vercel
    - `DJANGO_DEBUG` = `0`
-   - `DJANGO_ALLOWED_HOSTS` = your Vercel domain, without `https://`
+   - `DJANGO_ALLOWED_HOSTS` = any custom domains, without `https://`. Vercel deployment hostnames are also read from `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL`.
    - `CSRF_TRUSTED_ORIGINS` = your Vercel HTTPS origin
    - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` = credentials from a managed MySQL database
 
